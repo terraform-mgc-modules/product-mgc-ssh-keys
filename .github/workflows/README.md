@@ -56,7 +56,6 @@ Para funcionamento completo dos workflows, configure os seguintes secrets:
 
 | Secret                 | Uso                 | Workflows     |
 | ---------------------- | ------------------- | ------------- |
-| `USER_TOKEN`           | Trivy SBOM upload   | trivy.yml     |
 | `R2_ACCESS_KEY_ID`     | Backend Terraform   | terraform.yml |
 | `R2_SECRET_ACCESS_KEY` | Backend Terraform   | terraform.yml |
 | `MGC_API_KEY`          | Provider MGC        | terraform.yml |
