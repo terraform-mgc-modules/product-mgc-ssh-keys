@@ -6,8 +6,9 @@ Esta pasta contém workflows automatizados do GitHub Actions para garantir quali
 
 ### `terraform.yml`
 - **Função**: Pipeline principal do Terraform
-- **Triggers**: Push e Pull Requests
-- **Ações**: Init, Format, Validate, Plan, Apply
+- **Triggers**: Push, Pull Requests e execução manual
+- **Ações**: Init, Format, Validate, Test, Plan
+- **Sem apply**: `apply` e `destroy` são manuais, na máquina do operador. Veja "Aplicação manual" no README principal.
 
 ## 🔒 Workflows de Segurança
 
