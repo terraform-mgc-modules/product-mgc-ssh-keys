@@ -1,6 +1,6 @@
 # Terraform SSH Keys Management - Magalu Cloud
 
-Este projeto configura e gerencia chaves SSH na Magalu Cloud usando Terraform com CI/CD via GitHub Actions.
+Este projeto configura e gerencia chaves SSH na Magalu Cloud usando Terraform. O GitHub Actions valida e planeja; o **apply é manual** (veja [Aplicação manual](#-aplicação-manual)).
 
 ---
 
@@ -28,15 +28,47 @@ sequenceDiagram
     participant Cloudflare R2
     participant Magalu Cloud
 
-    Usuário->>GitHub Actions: Dispara workflow (push ou manual apply/destroy)
-    GitHub Actions->>Terraform: Executa comandos com variáveis de ambiente
-    Terraform->>Cloudflare R2: Lê/escreve estado remoto
-    Terraform->>Magalu Cloud: Cria/gerencia chaves SSH
-    Terraform->>GitHub Actions: Outputs e status
+    Usuário->>GitHub Actions: Dispara workflow (push ou execução manual do plan)
+    GitHub Actions->>Terraform: Executa init/validate/test/plan com variáveis de ambiente
+    Terraform->>Cloudflare R2: Lê estado remoto
+    Terraform->>Magalu Cloud: Compara o estado com o plano
+    Terraform->>GitHub Actions: Outputs e status do plano
 ```
 
 ---
 
+
+## 🖐️ Aplicação manual
+
+O pipeline **não aplica mais nada**: o workflow `terraform.yml` só roda `init`, `fmt`, `validate`, `test` e `plan`. `apply` e `destroy` são feitos por você, na sua máquina, porque alteram infraestrutura de verdade e precisam das credenciais do backend R2.
+
+1. **Configure as variáveis** (uma vez): copie `.env.example` para `.env` e preencha. O `.env` é lido pelos scripts e não é versionado.
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Além das variáveis do exemplo, o `plan`/`apply` exigem `TF_VAR_cloudflare_api_token`, `TF_VAR_r2_access_key` e `TF_VAR_r2_access_secret`, e o backend usa `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` com as credenciais do R2.
+
+2. **Revise o plano** antes de aplicar:
+
+   ```bash
+   cd tools && ./terraform-plan.sh
+   ```
+
+3. **Aplique**:
+
+   ```bash
+   cd tools && ./terraform-apply.sh
+   ```
+
+   Ou use o menu interativo, que reúne plan, apply, destroy, show e output: `cd tools && ./terraform-menu.sh`.
+
+4. **Destruir** (quando for o caso): `cd tools && ./terraform-destroy.sh`.
+
+O state continua no bucket R2 (`mgc-ssh-keys/terraform.tfstate`), então o plano do CI e o seu apply leem o mesmo estado. Se o CI acabou de rodar, o plano local pode mostrar o mesmo conjunto de mudanças que você viu no check.
+
+---
 
 ## 🔧 Pré-requisitos
 
